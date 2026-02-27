@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CELLY STREAMING DASHBOARD</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(-45deg, #ff00cc, #3333ff, #00ffcc, #ffcc00, #ff0066);
+      background-size: 600% 600%;
+      animation: bgMove 12s ease infinite;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #mainTitle {
+      font-size: 50px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    input {
+      padding: 12px;
+      font-size: 16px;
+      width: 280px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #9147ff;
+      color: white;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #ff00cc;
+    }
+
+    .dashboard {
+      display: none;
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .progress {
+      background: rgba(255, 255, 255, 0.2);
+      height: 30px;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      text-align: right;
+      padding-right: 10px;
+      font-weight: bold;
+      color: black;
+    }
+
+    #reasonText {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+
+    .editPanel {
+      display: none;
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ACCESS PAGE -->
+  <div id="accessPage" class="center">
+    <h1 id="mainTitle">CELLY STREAMING DASHBOARD</h1>
+    <input type="password" id="code" placeholder="Enter Access Code">
+    <button onclick="checkCode()">Enter</button>
+    <p id="error" style="color: red;"></p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="dashboard">
+    <h2 id="dashboardTitle">CellyM1 Analytics Overview</h2>
+
+    <div class="card">
+      <h3>Followers</h3>
+      <div class="progress"><div id="followersFill" class="fill" style="width:100%; background:#00c853;">100%</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Viewers</h3>
+      <div class="progress"><div id="viewersFill" class="fill" style="width:100%; background:#2979ff;">100%</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Engagement</h3>
+      <div class="progress"><div id="engagementFill" class="fill" style="width:20%; background:#ff3d00;">20%</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Weekly Ranking</h3>
+      <div class="progress"><div id="weeklyFill" class="fill" style="width:100%; background:#ffd600; color: black;">100%</div></div>
+    </div>
+
+    <div id="reasonText">
+      Let’s be real — if your engagement is low, the problem isn’t the viewers, it’s you. You usually have a lot of viewers, but most of them aren’t really engaged because you’re not actively welcoming everyone or talking to them.
+
+      Streaming 12 hours means nothing if you don’t make people feel noticed. You should be trying to interact with everyone who joins and make them feel part of the stream.
+
+      Also, doing weekly promotion is very important; without it, you’re missing chances to grow and keep your audience. Viewers leave not just because they’re busy, but because they don’t feel connected.
+
+      At the end of the day, your stream only works if you actually show up for your audience.
+
+      You’re a near partner — keep working on it! 💪✨
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="editPanel" class="editPanel">
+    <h2>ADMIN EDIT MODE</h2>
+    <input id="editTitle" placeholder="Dashboard Title">
+    <input id="editUser" placeholder="Username">
+    <input id="editFollowers" type="number" placeholder="Followers %">
+    <input id="editViewers" type="number" placeholder="Viewers %">
+    <input id="editEngagement" type="number" placeholder="Engagement %">
+    <input id="editWeekly" type="number" placeholder="Weekly %">
+    <textarea id="editReason" placeholder="Edit Engagement Message"></textarea>
+    <button onclick="saveChanges()">Save Changes</button>
+  </div>
+
+  <script>
+    // Default message if no custom message is set
+    const defaultMessage = `Let’s be real — if your engagement is low, the problem isn’t the viewers, it’s you. You usually have a lot of viewers, but most of them aren’t really engaged because you’re not actively welcoming everyone or talking to them.
+
+    Streaming 12 hours means nothing if you don’t make people feel noticed. You should be trying to interact with everyone who joins and make them feel part of the stream.
+
+    Also, doing weekly promotion is very important; without it, you’re missing chances to grow and keep your audience. Viewers leave not just because they’re busy, but because they don’t feel connected.
+
+    At the end of the day, your stream only works if you actually show up for your audience.
+
+    You’re a near partner — keep working on it!`;
+
+    // Check the code and display appropriate page
+    function checkCode() {
+      let code = document.getElementById("code").value;
+      if (code === "CELLYM1") {
+        document.getElementById("accessPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+      } else if (code === "Boluwatife@1!!") {
+        document.getElementById("accessPage").style.display = "none";
+        document.getElementById("editPanel").style.display = "block";
+      } else {
+        document.getElementById("error").innerText = "Wrong access code.";
+      }
+    }
+
+    // Save changes made by admin and persist in localStorage
+    function saveChanges() {
+      const title = document.getElementById("editTitle").value;
+      const user = document.getElementById("editUser").value;
+      const followers = document.getElementById("editFollowers").value;
+      const viewers = document.getElementById("editViewers").value;
+      const engagement = document.getElementById("editEngagement").value;
+      const weekly = document.getElementById("editWeekly").value;
+      const reason = document.getElementById("editReason").value;
+
+      const data = {
+        title: title || document.getElementById("mainTitle").innerText,
+        user: user || "CellyM1",
+        followers: followers || 100,
+        viewers: viewers || 100,
+        engagement: engagement || 20,
+        weekly: weekly || 100,
+        reason: reason || defaultMessage
+      };
+
+      // Save to localStorage
+      localStorage.setItem("cellyData", JSON.stringify(data));
+
+      // Apply changes immediately
+      document.getElementById("mainTitle").innerText = data.title;
+      document.getElementById("dashboardTitle").innerText = data.user + " Analytics Overview";
+      document.getElementById("followersFill").style.width = data.followers + "%";
+      document.getElementById("followersFill").innerText = data.followers + "%";
+      document.getElementById("viewersFill").style.width = data.viewers + "%";
+      document.getElementById("viewersFill").innerText = data.viewers + "%";
+      document.getElementById("engagementFill").style.width = data.engagement + "%";
+      document.getElementById("engagementFill").innerText = data.engagement + "%";
+      document.getElementById("weeklyFill").style.width = data.weekly + "%";
+      document.getElementById("weeklyFill").innerText = data.weekly + "%";
+      document.getElementById("reasonText").innerText = data.reason;
+
+      alert("Changes saved successfully!");
+    }
+
+    // Load data from localStorage on page load
+    window.onload = function () {
+      let saved = localStorage.getItem("cellyData");
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById("mainTitle").innerText = data.title;
+        document.getElementById("dashboardTitle").innerText = data.user + " Analytics Overview";
+        document.getElementById("followersFill").style.width = data.followers + "%";
+        document.getElementById("followersFill").innerText = data.followers + "%";
+        document.getElementById("viewersFill").style.width = data.viewers + "%";
+        document.getElementById("viewersFill").innerText = data.viewers + "%";
+        document.getElementById("engagementFill").style.width = data.engagement + "%";
+        document.getElementById("engagementFill").innerText = data.engagement + "%";
+        document.getElementById("weeklyFill").style.width = data.weekly + "%";
+        document.getElementById("weeklyFill").innerText = data.weekly + "%";
+        document.getElementById("reasonText").innerText = data.reason;
+      }
+    };
+  </script>
+</body>
+</html>
